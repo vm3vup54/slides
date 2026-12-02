@@ -16,6 +16,13 @@ body{background:#0E1512;overflow:hidden;font-family:var(--f);color:var(--ink)}
 .pg{position:absolute;right:64px;bottom:62px;font-size:24px;color:var(--mute);font-variant-numeric:tabular-nums}
 .src{position:absolute;left:110px;top:984px;font-size:24px;color:var(--mute)}
 .card{background:#fff;border-radius:16px;box-shadow:0 18px 50px -20px rgba(20,60,40,.35),0 0 0 2px var(--line)}
+/* 真實素材：網頁截圖與影片外框（像瀏覽器視窗），右下角放資料來源 */
+.shot{position:absolute;overflow:hidden;background:#fff;border-radius:14px;box-shadow:0 24px 60px -24px rgba(20,60,40,.45),0 0 0 2px var(--line)}
+.shot::before{content:"";display:block;height:34px;background:#F1F5F3 radial-gradient(circle at 22px 17px,#E5786D 6px,transparent 7px),radial-gradient(circle at 44px 17px,#E9C25B 6px,transparent 7px),radial-gradient(circle at 66px 17px,#6CC08B 6px,transparent 7px);border-bottom:1px solid var(--line)}
+.shot img,.shot video{display:block;width:100%;height:calc(100% - 34px);object-fit:cover;object-position:top}
+.shot.bare::before{display:none}.shot.bare img,.shot.bare video{height:100%}
+.srcbox{position:absolute;font-size:24px;color:var(--mute);background:rgba(255,255,255,.92);padding:4px 14px;border-radius:8px}
+.srcbox b{color:var(--gd);margin-right:10px}
 .btns{display:flex;gap:16px}
 .btn{font:700 30px var(--f);color:var(--gd);background:#fff;border:3px solid var(--g);border-radius:999px;padding:10px 30px;cursor:pointer}
 .btn[aria-pressed=true]{background:var(--g);color:#fff}
@@ -30,7 +37,31 @@ button:focus-visible{outline:4px solid var(--orange);outline-offset:3px}
 #ui{position:fixed;right:16px;bottom:16px;display:flex;gap:8px;align-items:center;opacity:0;transition:opacity .3s;z-index:9}
 body:hover #ui,#ui:focus-within{opacity:1}
 #ui button{font:14px var(--f);background:rgba(14,21,18,.75);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:6px;padding:6px 12px;cursor:pointer}
-#ui span{color:#fff;background:rgba(14,21,18,.75);border-radius:6px;padding:6px 8px;font:13px var(--f);min-width:56px;text-align:center}
+#ui span,#ui #pgc{color:#fff;background:rgba(14,21,18,.75);border-radius:6px;padding:6px 8px;font:13px var(--f);min-width:56px;text-align:center}
+/* 左側縮圖欄（G 或點頁碼）、數字跳頁提示、黑畫面、簡報筆按鍵測試：都是播放介面，不在 1920 舞台裡 */
+#nav{position:fixed;left:0;top:0;bottom:0;width:272px;display:flex;flex-direction:column;background:rgba(14,21,18,.95);color:#fff;font:14px var(--f);z-index:12;transform:translateX(-100%);transition:transform .25s;box-shadow:6px 0 24px rgba(0,0,0,.35)}
+#nav.on{transform:none}
+#nav .nv-h{display:flex;align-items:center;gap:8px;padding:12px;border-bottom:1px solid rgba(255,255,255,.15)}
+#nav input{width:64px;font:15px var(--f);padding:4px 6px;border-radius:6px;border:1px solid rgba(255,255,255,.4);background:#fff;color:#111}
+#nav .nv-x{margin-left:auto;background:none;border:0;color:#fff;font-size:18px;cursor:pointer;padding:4px 8px}
+#nav ol{list-style:none;margin:0;padding:10px 12px 24px;overflow-y:auto;overflow-x:hidden;flex:1}
+#nav li+li{margin-top:12px}
+#nav .nv-th{display:block;width:100%;padding:0;background:none;border:2px solid transparent;border-radius:8px;cursor:pointer;color:#fff;text-align:left;font:13px var(--f)}
+#nav .nv-th:hover{border-color:rgba(255,255,255,.4)}
+#nav .nv-th.cur{border-color:var(--teal)}
+#nav .nv-mini{position:relative;width:244px;height:137px;overflow:hidden;border-radius:6px;background:#fff}
+#nav .nv-in{position:absolute;left:0;top:0;width:1920px;height:1080px;transform:scale(.12708);transform-origin:0 0;pointer-events:none}
+#nav .nv-cap{display:block;padding:0 2px 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#jumpbuf{position:fixed;left:50%;top:42%;transform:translateX(-50%);background:rgba(14,21,18,.9);color:#fff;font:700 28px var(--f);padding:14px 28px;border-radius:12px;z-index:13;pointer-events:none;display:none}
+#jumpbuf.on{display:block}
+#black{position:fixed;inset:0;background:#000;z-index:20;display:none;cursor:none}
+#black.on{display:block}
+#keytest{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(560px,92vw);background:#fff;color:var(--ink);font:16px var(--f);padding:22px 26px;border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.5);z-index:21;display:none}
+#keytest.on{display:block}
+#keytest b{font-size:20px;color:var(--gd)}
+#keytest p{margin:8px 0 12px;color:var(--mute)}
+#keytest ol{margin:0;padding-left:22px;min-height:24px}
+#keytest li{padding:3px 0;font-variant-numeric:tabular-nums}
 #hint{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:rgba(14,21,18,.85);color:#fff;font:15px var(--f);padding:8px 16px;border-radius:999px;z-index:9;pointer-events:none;transition:opacity .6s}
 
 /* 2 痛點 */
@@ -275,8 +306,8 @@ body:hover #ui,#ui:focus-within{opacity:1}
 
 <section class="slide" data-bg="end" data-s="end"></section>
 </div></div>
-<div id="ui"><button id="b-prev" aria-label="上一頁">◀</button><span id="pgc"></span><button id="b-next" aria-label="下一步">▶</button><button id="b-fs">全螢幕</button></div>
-<div id="hint">按 → 或空白鍵播放　·　F 全螢幕</div>
+<div id="ui"><button id="b-nav" aria-label="頁面清單">☰ 頁面</button><button id="b-prev" aria-label="上一步">◀</button><button id="pgc" aria-label="開啟頁面清單"></button><button id="b-next" aria-label="下一步">▶</button><button id="b-fs">全螢幕</button></div>
+<div id="hint">→ ← 一步一步播　·　↑ ↓ 直接翻頁　·　G 頁面清單　·　F 全螢幕</div>
 <script>/*!
  * GSAP 3.15.1
  * https://gsap.com
@@ -384,6 +415,8 @@ const h={$,$$,E:'power3.out',
   type(t,el,text,at,cps=26){const o={n:0};el.textContent='';t.to(o,{n:text.length,duration:text.length/cps,ease:'none',onUpdate(){el.textContent=text.slice(0,Math.round(o.n))}},at);return t},
   count(t,el,to,at,dur=1.2){const o={v:0};el.textContent='0';t.to(o,{v:to,duration:dur,ease:'power2.out',onUpdate(){el.textContent=Math.round(o.v)}},at);return t},
   clean(f){cleanups.push(f)},
+  /* 影片：在第幾步從頭播（data-play="step" 的影片用這個） */
+  video(t,el,at){t.call(()=>{try{el.currentTime=0}catch(e){}el.play().catch(()=>{})},null,at);return t},
   /* 以下需要對應 libs */
   chart(el,opt){const c=echarts.init(el,null,{renderer:'svg'});c.setOption({textStyle:{fontFamily:getComputedStyle(document.body).fontFamily,fontSize:26},color:['#13865E','#2A72B5','#C96A1B','#22A699','#8E5AA8'],...opt});h.clean(()=>c.dispose());return c},
   /* 3D：開不起來回傳 null，呼叫端要改畫平面圖；網址加 ?no3d 可強制測備援 */
@@ -399,38 +432,111 @@ const h={$,$$,E:'power3.out',
       a.show()};
     const re=()=>draw(false);draw(true);addEventListener('resize',re);h.clean(()=>{removeEventListener('resize',re);a.remove()})},null,at);return t}};
 
+/* 縮圖用的原始畫面：在任何動畫跑之前先複製，之後才不會拍到播到一半的樣子 */
+const snaps=slides.map(s=>s.cloneNode(true));
+
 const done=()=>pos>=steps.length-1&&(!steps[pos]||steps[pos].progress()>=1);
-function show(i,end){
+/* mode：不給＝進頁播第 0 步；true＝整頁播完；數字 k＝停在第 k 步播完的樣子 */
+function show(i,mode){
   if(i<0||i>=slides.length)return;
   cleanups.forEach(f=>{try{f()}catch(e){console.error(e)}});cleanups=[];
   steps.forEach(t=>t&&t.kill());if(ctx)ctx.revert();
+  $$('video').forEach(v=>{v.pause();try{v.currentTime=0}catch(e){}}); // 離頁就停，回來從頭
   cur=i;slides.forEach((s,k)=>s.classList.toggle('on',k===i));
   const s=slides[i];pos=0;steps=[];
   ctx=gsap.context(()=>{const f=SLIDES[s.dataset.s];steps=f?f(s,h):[h.head(s)]},s);
-  if(end||still){steps.forEach(t=>t.progress(1));pos=Math.max(0,steps.length-1)}else if(steps[0])steps[0].play(0);
+  if(mode===true||still){steps.forEach(t=>t&&t.progress(1));pos=Math.max(0,steps.length-1)}
+  else if(typeof mode==='number'){const k=Math.max(0,Math.min(mode,steps.length-1));for(let j=0;j<=k;j++)steps[j]&&steps[j].progress(1);pos=k}
+  else if(steps[0])steps[0].play(0);
+  $$('video[data-play="enter"]',s).forEach(v=>v.play().catch(()=>{}));
   $('#pgc').textContent=`${i+1} / ${slides.length}`;
+  if(nav)$$('.nv-th',nav).forEach((b,k)=>{b.classList.toggle('cur',k===i);if(k===i&&nav.classList.contains('on'))b.scrollIntoView({block:'nearest'})});
   try{history.replaceState(null,'','#p'+(i+1))}catch(e){}
 }
+/* →、PageDown（簡報筆下一張）：下一個動畫，播完才換頁 */
 function next(){
   if(done())return show(cur+1);
   if(steps[pos].progress()<1)return void steps[pos].progress(1);
   steps[++pos].play(0);
 }
-const prev=()=>show(cur-1,true);
-const inUI=e=>e.target.closest&&e.target.closest('button,a,input,select,textarea,[data-ui],#ui');
+/* ←、PageUp（簡報筆上一張）：退回上一個動畫；已在第 0 步才回上一頁（顯示全部） */
+function prev(){if(pos>0)show(cur,pos-1);else show(cur-1,true)}
+/* ↑↓、縮圖、頁碼：略過動畫直接翻頁，整頁內容一次顯示 */
+const go=i=>show(Math.max(0,Math.min(slides.length-1,i)),true);
+const nextSlide=()=>{if(cur<slides.length-1)go(cur+1)},prevSlide=()=>{if(cur>0)go(cur-1)};
+
+/* 左側縮圖欄（G 或點頁碼開關）：第一次打開才建，省載入時間 */
+let nav=null;
+function buildNav(){
+  nav=document.createElement('aside');nav.id='nav';nav.setAttribute('data-ui','');nav.setAttribute('aria-label','頁面清單');
+  nav.innerHTML=`<div class="nv-h"><label>跳到第 <input type="number" min="1" max="${slides.length}" inputmode="numeric"> 頁</label><button type="button" class="nv-x" aria-label="關閉頁面清單">✕</button></div><ol></ol>`;
+  const ol=$('ol',nav);
+  snaps.forEach((c,i)=>{
+    $$('video,audio,canvas,iframe,script',c).forEach(e=>e.remove());
+    [c,...$$('[id]',c)].forEach(e=>{if(!(e instanceof SVGElement))e.removeAttribute('id')});
+    c.classList.add('on');
+    const cap=($('.t',c)||$('.cv-t',c)||$('.k',c)||{textContent:''}).textContent.trim().replace(/\s+/g,' ');
+    const li=document.createElement('li'),b=document.createElement('button');b.type='button';b.className='nv-th';
+    b.innerHTML='<span class="nv-cap"></span><div class="nv-mini"><div class="nv-in" inert></div></div>';
+    $('.nv-in',b).appendChild(c);$('.nv-cap',b).textContent=`${i+1}　${cap}`;b.title=`第 ${i+1} 頁　${cap}`;
+    b.onclick=()=>{go(i);toggleNav(false)};li.appendChild(b);ol.appendChild(li)});
+  const inp=$('input',nav);
+  inp.addEventListener('keydown',e=>{e.stopPropagation();
+    if(e.key==='Enter'){const n=parseInt(inp.value,10);if(n>=1&&n<=slides.length){go(n-1);toggleNav(false)}inp.select()}
+    else if(e.key==='Escape')toggleNav(false)});
+  $('.nv-x',nav).onclick=()=>toggleNav(false);
+  document.body.appendChild(nav);
+}
+function toggleNav(on){
+  if(on===undefined)on=!(nav&&nav.classList.contains('on'));
+  if(on&&!nav)buildNav();if(!nav)return;
+  nav.classList.toggle('on',on);
+  if(on){const b=$$('.nv-th',nav);b.forEach((x,k)=>x.classList.toggle('cur',k===cur));if(b[cur])b[cur].scrollIntoView({block:'center'});const inp=$('input',nav);inp.value='';inp.focus()}
+  else if(document.activeElement&&nav.contains(document.activeElement))document.activeElement.blur();
+}
+
+/* 直接打數字再按 Enter 也能跳頁（不用開縮圖欄） */
+let buf='',bufT=0;const jb=document.createElement('div');jb.id='jumpbuf';document.body.appendChild(jb);
+function setBuf(v){buf=v;clearTimeout(bufT);jb.textContent=buf?`跳到第 ${buf} 頁　按 Enter`:'';jb.classList.toggle('on',!!buf);if(buf)bufT=setTimeout(()=>setBuf(''),3000)}
+
+/* 黑畫面（簡報筆的黑屏鍵通常送 . 或 B） */
+const black=document.createElement('div');black.id='black';document.body.appendChild(black);
+const setBlack=on=>black.classList.toggle('on',on);black.onclick=()=>setBlack(false);
+
+/* 簡報筆按鍵測試（按 ? 開關）：開著時按鍵只顯示、不換頁 */
+const KEYS={ArrowRight:'下一個動畫',PageDown:'下一個動畫',' ':'下一個動畫',Enter:'下一個動畫',ArrowLeft:'上一個動畫',PageUp:'上一個動畫',Backspace:'上一個動畫',ArrowDown:'下一頁（顯示全部）',ArrowUp:'上一頁（顯示全部）',Home:'第一頁',End:'最後一頁','.':'黑畫面',b:'黑畫面',B:'黑畫面',f:'全螢幕',F:'全螢幕',g:'頁面清單',G:'頁面清單'};
+const kt=document.createElement('div');kt.id='keytest';kt.setAttribute('data-ui','');
+kt.innerHTML='<b>簡報筆按鍵測試</b><p>按一下簡報筆上的每顆鍵，看它送出什麼、在這份簡報會做什麼。按 ? 或 Esc 關閉。</p><ol></ol>';
+document.body.appendChild(kt);
+const ktOn=()=>kt.classList.contains('on');
+function logKey(e){const li=document.createElement('li'),name=e.key===' '?'空白鍵':e.key;
+  li.textContent=`${name}（${e.code||'—'}）→ ${KEYS[e.key]||'這份簡報沒有用到'}`;const ol=$('ol',kt);ol.prepend(li);while(ol.children.length>8)ol.lastChild.remove()}
+
+const inUI=e=>e.target.closest&&e.target.closest('button,a,input,select,textarea,video[controls],[data-ui],#ui');
 document.addEventListener('keydown',e=>{
-  if([' ','Enter'].includes(e.key)&&inUI(e))return; // 按鈕自己處理，不換頁
+  if(ktOn()){e.preventDefault();if(e.key==='Escape'||e.key==='?')kt.classList.remove('on');else logKey(e);return}
   if(e.target.matches&&e.target.matches('input,select,textarea'))return;
-  if(['ArrowRight','PageDown',' ','Enter','ArrowDown'].includes(e.key)){e.preventDefault();next()}
-  else if(['ArrowLeft','PageUp','ArrowUp','Backspace'].includes(e.key)){e.preventDefault();prev()}
+  if([' ','Enter'].includes(e.key)&&inUI(e)&&!buf)return; // 按鈕自己處理，不換頁
+  if(black.classList.contains('on')){e.preventDefault();setBlack(false);return} // 黑畫面時任何鍵都只是回來，不換頁
+  if(/^[0-9]$/.test(e.key)){setBuf((buf+e.key).slice(-3));return}
+  if(e.key==='Enter'&&buf){e.preventDefault();const n=parseInt(buf,10);setBuf('');if(n>=1&&n<=slides.length)go(n-1);return}
+  if(e.key==='Escape'){setBuf('');toggleNav(false);return}
+  if(['ArrowRight','PageDown',' ','Enter'].includes(e.key)){e.preventDefault();next()}
+  else if(['ArrowLeft','PageUp','Backspace'].includes(e.key)){e.preventDefault();prev()}
+  else if(e.key==='ArrowDown'){e.preventDefault();nextSlide()}
+  else if(e.key==='ArrowUp'){e.preventDefault();prevSlide()}
   else if(e.key==='Home')show(0);else if(e.key==='End')show(slides.length-1,true);
   else if(/^f$/i.test(e.key))fs();
+  else if(/^g$/i.test(e.key)){e.preventDefault();toggleNav()}
+  else if(e.key==='.'||/^b$/i.test(e.key))setBlack(true);
+  else if(e.key==='?'){kt.classList.add('on');$('ol',kt).innerHTML=''}
   hide()});
-$('#vp').addEventListener('click',e=>{if(!inUI(e))next();hide()});
+$('#vp').addEventListener('click',e=>{if(nav&&nav.classList.contains('on')){toggleNav(false);return}if(!inUI(e))next();hide()});
 let tx=null;
 addEventListener('touchstart',e=>{tx=inUI(e)?null:e.touches[0].clientX},{passive:true});
 addEventListener('touchend',e=>{if(tx==null)return;const d=e.changedTouches[0].clientX-tx;tx=null;if(Math.abs(d)>50)d<0?next():prev()});
 $('#b-next').onclick=next;$('#b-prev').onclick=prev;$('#b-fs').onclick=fs;
+if($('#b-nav'))$('#b-nav').onclick=()=>toggleNav();$('#pgc').onclick=()=>toggleNav();
 function fs(){try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}catch(e){}}
 function hide(){$('#hint').style.opacity=0}
 setTimeout(hide,6000);
@@ -455,7 +561,7 @@ function audit(){
       const w=Math.min(A.r.r,B.r.r)-Math.max(A.r.l,B.r.l),q=Math.min(A.r.b,B.r.b)-Math.max(A.r.t,B.r.t);if(w>6&&q>8)out.push([i+1,'文字重疊',A.tag+' × '+B.tag])}
   });show(k0);return out}
 const m=/^#p(\d+)$/.exec(location.hash);
-window.__deck={show,next,prev,audit,n:slides.length,get cur(){return cur},get pos(){return pos},get steps(){return steps.length}};
+window.__deck={show,next,prev,go,nextSlide,prevSlide,toggleNav,audit,n:slides.length,get cur(){return cur},get pos(){return pos},get steps(){return steps.length}};
 show(m?Math.min(slides.length,+m[1])-1:0);
 })();
 </script></body></html>
