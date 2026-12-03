@@ -202,6 +202,26 @@ body:hover #ui,#ui:focus-within{opacity:1}
 .archfirst{left:110px;top:360px;width:1700px}.firstcards{display:grid;grid-template-columns:repeat(4,1fr);gap:26px}.firstcards .card{height:400px;padding:30px;border-top:9px solid var(--g)}.firstcards b{display:inline-grid;place-items:center;width:64px;height:64px;background:var(--g);color:#fff;border-radius:50%;font-size:38px}.firstcards h3{font-size:38px;margin:22px 0}.firstcards p{font-size:31px;line-height:1.6;margin:0;color:var(--ink2)}.firstwarn{margin-top:32px;border-radius:16px;background:var(--soft-o);padding:22px 30px}.firstwarn b{font-size:34px;color:var(--orange)}.firstwarn p{font-size:29px;margin:12px 0 0;color:var(--ink2)}
 [data-s=rules] .rset h3{font-size:40px}[data-s=rules] .rset p{font-size:29px;margin-bottom:18px}[data-s=rules] .rset pre{font-size:26px;line-height:1.35;padding:16px 22px;margin-bottom:20px}[data-s=rules] .rset ul{font-size:29px;line-height:1.4}
 [data-s=prompt] .lvb{left:auto;right:110px;gap:12px}[data-s=prompt] .lvb .btn{font-size:26px;padding:10px 20px}[data-s=prompt] .prompt.big pre.one{font-size:30px;line-height:1.4;padding:28px 40px}[data-s=prompt] .kitlink{top:945px;font-size:30px}
+
+/* 先後順序頁（12/3 新增）：第一台做到第二級，第二台才能接入 */
+.od{left:110px;right:110px;top:262px;display:grid;grid-template-columns:1fr 230px 1fr;grid-template-rows:auto repeat(4,118px);column-gap:0;row-gap:16px}
+.odh{grid-row:1;grid-column:1;margin:0;font-size:36px;color:var(--g)}
+.odh.o2{grid-column:3;color:var(--blue)}
+.ods{display:flex;gap:22px;align-items:center;padding:0 26px}
+.ods>b{flex:none;width:64px;height:64px;border-radius:50%;background:var(--g);color:#fff;font-size:34px;display:grid;place-items:center}
+.ods h4{margin:0 0 4px;font-size:34px}
+.ods p{margin:0;font-size:27px;line-height:1.35;color:var(--ink2)}
+.ods.hl{box-shadow:0 18px 50px -20px rgba(20,60,40,.35),0 0 0 4px var(--g)}
+.ods.o2>b{background:var(--blue)}
+.s1{grid-column:1;grid-row:2}.s2{grid-column:1;grid-row:3}.s3{grid-column:1;grid-row:4}
+.s4{grid-column:3;grid-row:4;box-shadow:0 18px 50px -20px rgba(20,60,40,.35),0 0 0 4px var(--blue)}.s5{grid-column:3;grid-row:5}
+.odw{grid-column:3;grid-row:2/4;display:grid;place-items:center;text-align:center;border:3px dashed var(--line);border-radius:16px;font-size:28px;line-height:1.5;color:var(--mute)}
+.oda{grid-column:2;grid-row:4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;font-size:26px;font-weight:700;color:var(--gd)}
+.oda i{position:relative;display:block;width:170px;height:6px;background:var(--g)}
+.oda i::after{content:"";position:absolute;right:-6px;top:-11px;border-left:24px solid var(--g);border-top:14px solid transparent;border-bottom:14px solid transparent}
+.odp{left:110px;right:110px;top:880px;display:flex;gap:14px;align-items:center;font-size:28px}
+.odp b{margin-right:10px;color:var(--ink2)}
+.odp span{padding:8px 22px;border-radius:999px;background:var(--soft);color:var(--gd);font-weight:700}
 </style></head><body>
 <div id="vp"><div id="deck"><!-- title: 跨電腦、跨 AI 工具的工作接力架構｜五分鐘精華版 -->
 
@@ -293,6 +313,23 @@ body:hover #ui,#ui:focus-within{opacity:1}
   <h2 class="t">它<em>不能</em>替你做什麼</h2>
   <div class="abs lim"><div class="card"><h3>忘記收工</h3><p>它不會替你存檔</p></div><div class="card"><h3>寫了規則</h3><p>不保證每次都照做，重要的事要人確認</p></div><div class="card"><h3>GitHub</h3><p>不是完整備份，沒提交或太大的檔案不在上面</p></div><div class="card"><h3>兩種 AI</h3><p>同一台電腦不要同時改檔案</p></div><div class="card"><h3>資料能不能上雲</h3><p>依機關規定判斷，不是 AI 判斷</p></div><div class="card"><h3>最後一關</h3><p>上傳前，自己看過清單</p></div></div>
   <div class="src">規則屬參考脈絡而非強制設定：Claude Code 官方文件（code.claude.com/docs/en/memory）</div>
+</section>
+
+<section class="slide" data-s="order">
+  <div class="k">先後順序</div>
+  <h2 class="t">第一台建好，<em>第二台才接得上</em></h2>
+  <div class="abs od">
+    <h3 class="odh">第一台電腦</h3><h3 class="odh o2">第二台電腦</h3>
+    <div class="card ods s1"><b>1</b><div><h4>第一級</h4><p>規則＋交接便條，不需要 GitHub</p></div></div>
+    <div class="card ods s2"><b>2</b><div><h4>第二級</h4><p>AI 帶你建立私人 repo 並上傳</p></div></div>
+    <div class="card ods s3 hl"><b>3</b><div><h4>拿到接續指令</h4><p>AI 產生「新電腦接續指令」，已填好 repo 網址</p></div></div>
+    <div class="odw">第一台完成第二級以前<br>GitHub 上還沒有東西可以下載</div>
+    <div class="oda"><span>接續指令</span><i></i></div>
+    <div class="card ods s4 o2"><b>4</b><div><h4>貼上接續指令</h4><p>下載同一個 repo，不另建一套</p></div></div>
+    <div class="card ods s5 o2"><b>5</b><div><h4>每天說「開工」</h4><p>自動接上另一台的最新進度</p></div></div>
+  </div>
+  <div class="abs odp"><b>第二級前本人先準備</b><span>機關允許</span><span>GitHub 帳號</span><span>Git＋GitHub CLI</span><span>自己 gh auth login</span></div>
+  <div class="src">只用一台電腦，做完第一級就夠了；完整說明見建置包「先選你的情況」。</div>
 </section>
 
 <section class="slide" data-s="prompt" data-short="true">
@@ -397,6 +434,10 @@ SLIDES.prompt=(s,h)=>{const cp=h.$('.copy',s),pre=h.$('pre',s),bs=h.$$('.lvb .bt
 };
 
 SLIDES.end=(s,h)=>[h.tl().from(s,{opacity:0,duration:.6})];
+
+SLIDES.order=(s,h)=>{const a=h.head(s);a.from(h.$$('.odh',s)[0],{opacity:0,duration:.3},.3).from(h.$$('.s1,.s2,.s3',s),{x:-40,opacity:0,stagger:.3,duration:.4},.5).from('.odw',{opacity:0,duration:.4},1.4);
+ const b=h.tl();b.from('.oda',{scaleX:0,transformOrigin:'left center',duration:.5}).from(h.$$('.odh',s)[1],{opacity:0,duration:.3},.2).from(h.$$('.s4,.s5',s),{x:40,opacity:0,stagger:.3,duration:.4},.4);
+ const c=h.tl();c.from('.odp',{y:20,opacity:0,duration:.4});return[a,b,c]};
 </script>
 <script>/* 換頁引擎。每頁在 deck.js 用 SLIDES['data-s 名稱']=(s,h)=>[step0,step1,…] 註冊；每個 step 是 paused 的 GSAP timeline。 */
 (()=>{
