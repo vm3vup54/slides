@@ -198,7 +198,7 @@ body:hover #ui,#ui:focus-within{opacity:1}
 [data-s=rules] .rset pre{font-size:26px;line-height:1.5;padding:20px 26px}
 [data-s=rules] .rset ul{font-size:30px;line-height:1.45}
 
-/* 建置包 0.3：首次下載與日常同步分開，Skill 逐個連結。 */
+/* 建置包 0.3：首次下載與日常同步分開，Skill 整個資料夾連一次（12/3 改）。 */
 .archbtn .btn{font-size:28px;padding:10px 22px}.archcap{font-size:29px}
 .archfirst{left:110px;top:360px;width:1700px}.firstcards{display:grid;grid-template-columns:repeat(4,1fr);gap:26px}.firstcards .card{height:400px;padding:30px;border-top:9px solid var(--g)}.firstcards b{display:inline-grid;place-items:center;width:64px;height:64px;background:var(--g);color:#fff;border-radius:50%;font-size:38px}.firstcards h3{font-size:38px;margin:22px 0}.firstcards p{font-size:31px;line-height:1.6;margin:0;color:var(--ink2)}.firstwarn{margin-top:32px;border-radius:16px;background:var(--soft-o);padding:22px 30px}.firstwarn b{font-size:34px;color:var(--orange)}.firstwarn p{font-size:29px;margin:12px 0 0;color:var(--ink2)}
 [data-s=rules] .rset h3{font-size:40px}[data-s=rules] .rset p{font-size:29px;margin-bottom:18px}[data-s=rules] .rset pre{font-size:26px;line-height:1.35;padding:16px 22px;margin-bottom:20px}[data-s=rules] .rset ul{font-size:29px;line-height:1.4}
@@ -240,12 +240,12 @@ body:hover #ui,#ui:focus-within{opacity:1}
       <div class="rl"><p><b>直接讀</b><span>不用設定</span></p><p><b>CLAUDE.md</b><span>只有一行 @AGENTS.md</span></p></div>
       <div class="rt"><div class="card">Codex</div><div class="card">Claude Code</div></div></div>
     <div class="rrow r2"><div class="card rs"><small>Skill 正本（固定 SOP）</small><h3>000_Agent/skills</h3></div>
-      <div class="rl"><p><b>捷徑</b><span>~/.agents/skills/〈名稱〉</span></p><p><b>捷徑</b><span>~/.claude/skills/〈名稱〉</span></p></div>
+      <div class="rl"><p><b>捷徑</b><span>~/.agents/skills（整個資料夾）</span></p><p><b>捷徑</b><span>~/.claude/skills（整個資料夾）</span></p></div>
       <div class="rt"><div class="card">Codex</div><div class="card">Claude Code</div></div></div>
-    <div class="rfoot">捷徑＝同一個房間開兩扇門，改一次兩邊都更新；<b>每台電腦都要各做一次</b></div>
+    <div class="rfoot">捷徑＝同一個房間開兩扇門，新增、修改兩邊都看得到；<b>每台電腦各做一次</b></div>
   </div>
   <div class="abs card rset"><h3></h3><p></p><pre></pre><ul></ul></div>
-  <div class="src">~ 是使用者資料夾。Skill 為選配；預設逐個連結，保留入口原有內容；工具內開新對話驗收。</div>
+  <div class="src">~ 是使用者資料夾。Skill 為選配；整個資料夾連一次，之後新 Skill 自動出現；入口原有內容先移進正本；工具內開新對話驗收。</div>
 </section>
 
 <section class="slide" data-s="pit">
@@ -513,11 +513,11 @@ SLIDES.files=(s,h)=>{const D=[['AGENTS.md','員工手冊','協作規則與禁止
   return[a,...D.slice(1).map((_,i)=>h.tl().call(()=>pick(i+1),null,.001))]};
 
 SLIDES.rules=(s,h)=>{const bs=h.$$('.rbtn .btn',s),map=h.$('.rmap',s),set=h.$('.rset',s);
- const T={win:['Windows：逐個 Skill 建 Junction（PowerShell）','規則：CLAUDE.md 寫 @AGENTS.md；Skill：各入口指向同一正本',`New-Item -ItemType Junction -Path "$HOME\\.agents\\skills\\my-skill" -Target "D:\\my-agent\\000_Agent\\skills\\my-skill"
-New-Item -ItemType Junction -Path "$HOME\\.claude\\skills\\my-skill" -Target "D:\\my-agent\\000_Agent\\skills\\my-skill"`],mac:['Mac：逐個 Skill 建符號連結（終端機）','規則：CLAUDE.md 寫 @AGENTS.md；Skill：各入口指向同一正本',`ln -s "$HOME/my-agent/000_Agent/skills/my-skill" "$HOME/.agents/skills/my-skill"
-ln -s "$HOME/my-agent/000_Agent/skills/my-skill" "$HOME/.claude/skills/my-skill"`]};
+ const T={win:['Windows：整個 skills 資料夾建一次 Junction（PowerShell）','規則：CLAUDE.md 寫 @AGENTS.md；Skill：兩個入口整包指向同一正本',`New-Item -ItemType Junction -Path "$HOME\\.agents\\skills" -Target "D:\\my-agent\\000_Agent\\skills"
+New-Item -ItemType Junction -Path "$HOME\\.claude\\skills" -Target "D:\\my-agent\\000_Agent\\skills"`],mac:['Mac：整個 skills 資料夾建一次符號連結（終端機）','規則：CLAUDE.md 寫 @AGENTS.md；Skill：兩個入口整包指向同一正本',`ln -s "$HOME/my-agent/000_Agent/skills" "$HOME/.agents/skills"
+ln -s "$HOME/my-agent/000_Agent/skills" "$HOME/.claude/skills"`]};
  const pick=m=>{press(bs,m);map.style.display=m==='map'?'':'none';set.style.display=m==='map'?'none':'';if(m==='map')return;
- h.$('h3',set).textContent=T[m][0];h.$('p',set).textContent=T[m][1];h.$('pre',set).textContent=T[m][2];h.$('ul',set).innerHTML='<li>先確認正本與父資料夾；同名目的入口已存在時先處理</li><li>逐個 Skill 加連結，保留入口內其他已安裝內容</li><li>使用者層級入口會跨專案生效；每台電腦各設一次</li><li>建好後開新對話，驗證兩種工具都能辨識該 Skill</li>'};
+ h.$('h3',set).textContent=T[m][0];h.$('p',set).textContent=T[m][1];h.$('pre',set).textContent=T[m][2];h.$('ul',set).innerHTML='<li>設一次就好：之後新 Skill 放進正本，兩種工具自動看得到</li><li>入口已存在時先處理：原有 Skill 移進正本，舊資料夾改名備份</li><li>使用者層級入口會跨專案生效；每台電腦各設一次</li><li>建好後開新對話，驗證兩種工具都能辨識 Skill</li>'};
  bs.forEach(b=>b.onclick=()=>pick(b.dataset.m));pick('map');const a=h.head(s);a.from(h.$$('.r1>*',s),{x:-40,opacity:0,stagger:.3,duration:.4},.3);
  const b=h.tl();b.call(()=>pick('map'),null,.01).from(h.$$('.r2>*',s),{x:-40,opacity:0,stagger:.3,duration:.4},.02);
  const d=h.tl();d.call(()=>pick('map'),null,.01).from('.rfoot',{y:20,opacity:0,duration:.4},.02);return[a,b,d];

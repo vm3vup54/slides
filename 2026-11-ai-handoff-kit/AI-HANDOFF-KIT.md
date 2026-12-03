@@ -1,6 +1,6 @@
 # AI 交接簿建置包
 
-> 版本 0.3（測試版）｜2026-11-24｜Windows、Mac 適用
+> 版本 0.3（測試版）｜2026-11-24（12-03 修訂：Skill 入口改整個資料夾連一次）｜Windows、Mac 適用
 > 讓 AI 在新對話、換工具、換電腦時，先讀同一本交接簿再開始工作。
 
 ```text
@@ -607,56 +607,74 @@ gh repo clone "<自己的 repo 網址>" "<新電腦的完整目的路徑>"
 問使用者要共用哪些既有 Skill。選一個專案內的正本資料夾，例如 `skills/`；若既有規則使用 `000_Agent/skills/`，沿用它，不另養一份。每個 Skill 是一個子資料夾，內有 SKILL.md。沒有 Skill 就跳過，不自動安裝。
 
 ```text
-專案／skills／my-skill／SKILL.md  ← 唯一正本
-       ↑                       ↑
-~/.agents/skills/my-skill   ~/.claude/skills/my-skill
-       Codex 入口             Claude Code 入口
+專案／skills／  ← 唯一正本（每個 Skill 一個子資料夾，內有 SKILL.md）
+     ↑                    ↑
+~/.agents/skills     ~/.claude/skills
+  Codex 入口           Claude Code 入口
+（整個資料夾都是連結，打開就是正本）
 ```
 
-以下是「使用者層級」入口，可能在其他專案也看得到這些 Skill；先說明範圍並取得同意。預設逐個 Skill 加連結，保留兩個入口裡其他已安裝的 Skill，不整包替換。已有整個 skills 入口連結且已指向正確正本時，可驗證後沿用，不再建立巢狀重複連結。
+做法是把兩個 `skills` 入口「整個資料夾」連到正本，不是每個 Skill 各建一個連結。好處是**每台電腦只要設一次**：之後在正本新增、修改 Skill，兩種工具開新對話就看得到，不必每做一個 Skill 再設定一次。
+
+以下是「使用者層級」入口，其他專案也看得到這些 Skill；先說明範圍並取得同意。入口變成連結後，任何寫進入口的東西（包括工具或外掛自動安裝的 Skill）都會實際落在正本、跟著 Git 備份，提交前要看清單。
 
 ### 6.2 建立連結之前
 
-1. 確認工具已安裝、共用正本內有欲用 Skill 的 SKILL.md，問清楚正本的完整本機路徑。
-2. 確認家目錄下兩個入口的狀態：不存在、實體資料夾、或既有連結。已有連結要讀取實際指向，確認可存取。
-3. 指定 Skill 的入口已存在時：若已指向同一正本，略過；否則列出差異，備份後由使用者選擇，不刪除、不覆蓋。修改既有連結前也要備份可復原的指向記錄。同名的空資料夾也算已存在，一樣先停下來問。
-   - 兩個 `skills` 入口整包都是連結時，先解析到最終位置。若指向同一個資料夾，逐個新增會寫進那個資料夾，第二個也會失敗，所以不要執行 6.3／6.4：該處就是正確正本時，驗證後直接沿用；不是時，先說明差異再問使用者。
+1. 確認工具已安裝、正本裡至少有一個含 SKILL.md 的子資料夾，問清楚正本的完整本機路徑。
+2. 逐一確認家目錄下兩個入口（`~/.agents/skills`、`~/.claude/skills`）的狀態：
+   - **不存在**：可直接建立，照 6.3／6.4。
+   - **已經是連結**：讀取實際指向並解析到最終位置。已指向同一正本就驗證後沿用、略過這個入口；指向別處先列出差異，問使用者，不直接改。
+   - **實體資料夾（空的也算）**：列出裡面的內容，停下來問。裡面有 Skill 時，問使用者哪些要共用：要共用的**複製**進正本（同名先比對內容，不同就問，不覆蓋）；確認後把整個舊資料夾改名備份成 `skills.bak-YYYYMMDD`，再建連結。不刪除任何舊檔。
+3. 修改既有連結前，先記下原本的指向，方便還原。
 4. 說明 Windows 用 Junction、Mac 用符號連結，展示本機實際指令，確認後才執行。不把這台的絕對路徑或入口連結當成可直接移到另一台的設定。
 
 ### 6.3 Windows 範例（PowerShell）
 
-這段只示範新增一個名為 my-skill 的入口；正本路徑換成自己的，且必須先通過 6.2，確認兩個同名目的入口均不存在：
+正本路徑換成自己的，且必須先通過 6.2，確認兩個入口都不存在（舊資料夾已改名備份）：
 
 ```powershell
-$skillSource = "D:\my-ai-handoff\skills\my-skill"
-$codexSkillRoot = Join-Path $HOME ".agents\skills"
-$claudeSkillRoot = Join-Path $HOME ".claude\skills"
-New-Item -ItemType Directory -Force -Path $codexSkillRoot, $claudeSkillRoot | Out-Null
-New-Item -ItemType Junction -Path (Join-Path $codexSkillRoot "my-skill") -Target $skillSource
-New-Item -ItemType Junction -Path (Join-Path $claudeSkillRoot "my-skill") -Target $skillSource
-Get-Item (Join-Path $codexSkillRoot "my-skill"), (Join-Path $claudeSkillRoot "my-skill") | Select-Object FullName, LinkType, Target
+$skillSource = "D:\my-ai-handoff\skills"
+New-Item -ItemType Directory -Force -Path (Join-Path $HOME ".agents"), (Join-Path $HOME ".claude") | Out-Null
+New-Item -ItemType Junction -Path (Join-Path $HOME ".agents\skills") -Target $skillSource
+New-Item -ItemType Junction -Path (Join-Path $HOME ".claude\skills") -Target $skillSource
+Get-Item (Join-Path $HOME ".agents\skills"), (Join-Path $HOME ".claude\skills") | Select-Object FullName, LinkType, Target
+Get-ChildItem (Join-Path $HOME ".claude\skills") -Directory | Select-Object Name
+```
+
+6.2 確認要把舊的實體資料夾改名備份時，才用這行（以 Claude Code 入口為例）：
+
+```powershell
+Rename-Item (Join-Path $HOME ".claude\skills") ("skills.bak-" + (Get-Date -Format yyyyMMdd))
 ```
 
 ### 6.4 Mac 範例（zsh）
 
-同樣先通過 6.2，確認正本與不存在的目的入口；不是 Windows 指令換斜線就能用：
+同樣先通過 6.2。注意：入口若已是資料夾，`ln -s` 不會報錯，而是把連結建到資料夾**裡面**，變成多一層，所以一定要先確認入口不存在：
 
 ```sh
-skill_source="$HOME/my-ai-handoff/skills/my-skill"
-mkdir -p "$HOME/.agents/skills" "$HOME/.claude/skills"
-ln -s "$skill_source" "$HOME/.agents/skills/my-skill"
-ln -s "$skill_source" "$HOME/.claude/skills/my-skill"
-readlink "$HOME/.agents/skills/my-skill"
-readlink "$HOME/.claude/skills/my-skill"
+skill_source="$HOME/my-ai-handoff/skills"
+mkdir -p "$HOME/.agents" "$HOME/.claude"
+ln -s "$skill_source" "$HOME/.agents/skills"
+ln -s "$skill_source" "$HOME/.claude/skills"
+readlink "$HOME/.agents/skills"
+readlink "$HOME/.claude/skills"
+ls "$HOME/.claude/skills/"
+```
+
+6.2 確認要把舊資料夾改名備份時，才用這行（以 Claude Code 入口為例）：
+
+```sh
+mv "$HOME/.claude/skills" "$HOME/.claude/skills.bak-$(date +%Y%m%d)"
 ```
 
 ### 6.5 驗收與復原
 
-- 讀回兩個入口的實際指向，解析成完整路徑，確認都指向同一個 Skill 正本，且能讀到其中的 SKILL.md。
-- 在已安裝的 Codex／Claude Code 各開新對話，查看 Skill 清單或明確要求使用該 Skill；工具尚未辨識到時，先確認位置與版本，必要時重開，不只憑連結存在就說可用了。
+- 讀回兩個入口的實際指向，解析成完整路徑，確認都指向同一個正本，且打開入口看到的 Skill 和正本一樣。
+- 在已安裝的 Codex／Claude Code 各開新對話，查看 Skill 清單或明確要求使用某個 Skill；工具尚未辨識到時，先確認位置與版本，必要時重開，不只憑連結存在就說可用了。
+- 之後新增 Skill：放進正本、開新對話就看得到，不必再建連結。
 - 工具專屬參數或外部依賴不保證跨工具可用，另列未驗證項目。
 - 換電腦後先下載正本，再以新電腦路徑重建本機入口；Git 不會代替這一步。
-- 想取消時，先展示「僅移除這次新增的入口連結、不動正本」的方案，經確認才處理；若先前保留過舊入口，依備份指向還原，不自動刪檔。
+- 想取消時，先展示「僅移除兩個入口連結、不動正本」的方案，經確認才處理。**Windows 移除 Junction 不要用 `Remove-Item -Recurse`**（可能連正本內容一起刪），改用 `cmd /c rmdir "<入口路徑>"` 只拿掉連結；Mac 用 `rm "<入口路徑>"`，結尾不加斜線、不加 `-r`。若先前有改名備份的舊入口，依備份還原，不自動刪檔。
 
 規則引用與 Skill 入口依官方文件及實際版本檢查：
 - Claude Code 記憶與檔案引用：https://code.claude.com/docs/en/memory
